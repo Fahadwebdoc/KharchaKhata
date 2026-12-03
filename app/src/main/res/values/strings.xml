@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kharcha Khata</string>
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#8f1d21</item>
+        <item name="android:windowBackground">@android:color/white</item>
+    </style>
+</resources>

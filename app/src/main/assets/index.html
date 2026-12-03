@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ur-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mera Kharcha Khata</title>
+<style>
+/* VOICE: gharelu, bharosemand, saaf
+   IDEA: laal kapre wali bahi-khata diary
+   PICTURE: mahine ka kul kharcha bara, budget meter, category pattiyan
+   COLOUR+TYPE: bahi-laal, gainda-peela, kaghaz-safed; Rozha One + Hind
+   LAYOUT: aik column, oopar laal patti */
+:root{color-scheme:light dark;--bg:light-dark(#fbf7ef,#17100f);--ink:light-dark(#22160f,#f4ebe1);--red:light-dark(#8f1d21,#5e1215);--card:light-dark(#fff,#221817);--line:light-dark(#eadfce,#3a2b27);--mute:light-dark(#6f5f52,#b9a796);--gold:#f2a516;--ok:light-dark(#2f7a3a,#7cc488)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,Roboto,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;cursor:pointer;border-radius:10px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--red);color:#fff7ea;padding:20px 0 28px;border-bottom:6px solid var(--gold)}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font:400 clamp(30px,7vw,42px)/1.05 "Noto Serif",Georgia,serif;margin:0}
+.mon{display:flex;align-items:center;gap:6px;margin-top:18px}
+.mon button{background:#ffffff1f;border:0;color:#fff;width:44px;font-size:22px}
+.mon b{font-size:20px;font-weight:600;flex:1;text-align:center}
+.tot{margin-top:14px;text-align:center}
+.tot small{opacity:.85;font-size:15px}
+.tot .big{font:400 clamp(44px,13vw,68px)/1.05 "Noto Serif",Georgia,serif;white-space:nowrap;display:block}
+.meter{height:12px;background:#ffffff30;border-radius:9px;overflow:hidden;margin:14px 0 6px}
+.meter i{display:block;height:100%;background:var(--gold);width:0;transition:width .5s}
+.meter.over i{background:#ff6b5f}
+.bud{display:flex;justify-content:space-between;font-size:15px;gap:8px;flex-wrap:wrap}
+.bud button{background:none;border:0;color:#ffe2a6;text-decoration:underline;padding:0;min-height:auto}
+.gear{background:#ffffff1f;border:0;color:#fff;padding:0 14px}
+</style>
+<header class="top"><div class="wrap">
+  <div class="hd"><h1>Mera Kharcha Khata</h1><button class="gear" id="setBtn" aria-label="Settings">⚙ Settings</button></div>
+  <div class="mon"><button id="prev" aria-label="Pichla mahina">‹</button><b id="monName"></b><button id="next" aria-label="Agla mahina">›</button></div>
+  <div class="tot"><small>Is mahine ka kul kharcha</small><span class="big" id="total">—</span></div>
+  <div class="meter" id="meter"><i></i></div>
+  <div class="bud"><span id="budTxt"></span><button id="budBtn">Budget badlein</button></div>
+</div></header>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:18px}
+h2{font-size:20px;margin:0 0 12px;font-weight:700}
+.f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.f label{display:flex;flex-direction:column;font-size:14px;color:var(--mute);gap:4px}
+.f .full{grid-column:1/-1}
+.f input,.f select{min-height:46px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:var(--bg);padding:0 12px;min-height:38px;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--red)}
+.add{background:var(--red);color:#fff;border:0;font-weight:600;width:100%;margin-top:12px;font-size:18px}
+.sync{font-size:13px;color:var(--mute);margin:8px 0 0}
+</style>
+<main class="wrap">
+<section class="card" aria-labelledby="addH">
+  <h2 id="addH">Naya kharcha likhein</h2>
+  <form id="form" class="f" autocomplete="off">
+    <label>Raqam<input id="amt" type="number" inputmode="decimal" min="0" step="any" required placeholder="0"></label>
+    <label>Tareekh<input id="dt" type="date" required></label>
+    <div class="full"><div style="font-size:14px;color:var(--mute);margin-bottom:4px">Category</div><div class="chips" id="cats"></div></div>
+    <label class="full">Note (zaroori nahin)<input id="note" maxlength="80" placeholder="Maslan: doodh, bijli ka bill"></label>
+    <button class="add full" id="addBtn" type="submit">+ Shamil karein</button>
+  </form>
+  <p class="sync" id="sync">Data load ho raha hai…</p>
+</section>
+
+<style>
+.row{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;align-items:center;gap:10px;margin:8px 0;font-size:15px}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red)}
+.row b{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.empty{color:var(--mute);font-size:15px;margin:4px 0}
+</style>
+<style>
+.rem{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.rem p{margin:0;font-size:15px;color:var(--mute)}
+.sw{border:0;padding:0 18px;font-weight:600;background:var(--line)}
+.sw[aria-pressed=true]{background:var(--ok);color:#fff}
+.lnk{background:none;border:0;color:var(--red);text-decoration:underline;padding:0}
+</style>
+<section class="card" id="remCard" hidden aria-labelledby="remH">
+  <h2 id="remH">Har 6 ghante yaad-dihani</h2>
+  <div class="rem"><p id="remTxt">Notification aayegi: "Aaj ka kharcha likh lein"</p><button class="sw" id="remBtn" aria-pressed="false">Band</button></div>
+  <button class="lnk" id="testBtn">Abhi aik test notification bhejein</button>
+</section>
+
+<section class="card" aria-labelledby="catH">
+  <h2 id="catH">Category ke hisaab se</h2>
+  <div id="catRows"></div>
+</section>
+
+<style>
+.list{list-style:none;margin:0;padding:0}
+.day{font-size:14px;color:var(--mute);margin:14px 0 4px;font-weight:600}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.it span{display:block;font-size:14px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.del{background:none;border:0;color:var(--mute);font-size:20px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.tools input{flex:1;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg)}
+.tools button{border:1px solid var(--line);background:var(--bg);padding:0 14px}
+</style>
+<section class="card" aria-labelledby="listH" style="margin-bottom:90px">
+  <h2 id="listH">Saare kharchay</h2>
+  <div class="tools"><input id="q" type="search" placeholder="Talaash karein…" aria-label="Kharcha talaash karein"><button id="copy">Copy (CSV)</button></div>
+  <div id="list"></div>
+</section>
+</main>
+
+<style>
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;display:none;gap:14px;align-items:center;max-width:92vw;z-index:9}
+.toast.on{display:flex}
+.toast button{background:none;border:0;color:var(--gold);font-weight:700;min-height:36px}
+.dlg{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.dlg.on{display:flex}
+.dlg .card{width:min(420px,100%);margin:0}
+.dlg .acts{display:flex;gap:8px;margin-top:12px}
+.dlg .acts button{flex:1;border:1px solid var(--line);background:var(--bg)}
+.dlg .acts .p{background:var(--red);color:#fff;border:0}
+</style>
+<div class="toast" id="toast" role="status"><span id="toastT"></span><button id="undo">Wapas lein</button></div>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgH"><div class="card">
+  <h2 id="dlgH"></h2>
+  <form class="f" id="dlgF"><label class="full" id="dlgL"><span id="dlgLab"></span><input id="dlgIn"></label></form>
+  <div class="acts"><button id="dlgNo" type="button">Cancel</button><button class="p" id="dlgOk" type="button">Save</button></div>
+</div></div>
+
+<script>
+{
+const CATS=["Khana-Ration","Kiraya","Bijli-Pani-Gas","Aana-Jaana","Mobile-Internet","Sehat-Dawai","Taleem","Kapray","Tafreeh","Deegar"];
+const MON=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const now=new Date();
+const today=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+let cur={y:now.getFullYear(),m:now.getMonth()};
+let S={items:[],budgets:{},cur:"Rs"};
+let cat=CATS[0],db=null,uid=null,lastDel=null,saveT=null;
+
+const ym=()=>`${cur.y}-${pad(cur.m+1)}`;
+const money=n=>`${S.cur} ${Math.round(n).toLocaleString("en-IN")}`;
+const ls={get(){try{return JSON.parse(localStorage.getItem("kharch")||"null")}catch(e){return null}},set(){try{localStorage.setItem("kharch",JSON.stringify(S))}catch(e){}}};
+
+function render(){
+  $("monName").textContent=`${MON[cur.m]} ${cur.y}`;
+  const items=S.items.filter(x=>x.d.startsWith(ym()));
+  const tot=items.reduce((a,x)=>a+x.a,0);
+  $("total").textContent=money(tot);
+  const bud=S.budgets[ym()]||S.budgets.def||0;
+  const met=$("meter");
+  if(bud){const p=Math.min(100,tot/bud*100);met.firstChild.style.width=p+"%";met.classList.toggle("over",tot>bud);
+    $("budTxt").textContent=tot>bud?`Budget ${money(bud)} · ${money(tot-bud)} zyada kharch`:`Budget ${money(bud)} · ${money(bud-tot)} baqi`;}
+  else{met.firstChild.style.width="0";met.classList.remove("over");$("budTxt").textContent="Koi budget tay nahin";}
+  const by={};items.forEach(x=>by[x.c]=(by[x.c]||0)+x.a);
+  const rows=Object.entries(by).sort((a,b)=>b[1]-a[1]);const mx=rows[0]?rows[0][1]:1;
+  $("catRows").innerHTML=rows.length?rows.map(([c,v])=>`<div class="row"><span>${esc(c)}</span><div class="bar"><i style="width:${(v/mx*100).toFixed(1)}%"></i></div><b>${esc(money(v))}</b></div>`).join(""):`<p class="empty">Is mahine abhi koi kharcha nahin.</p>`;
+  const q=$("q").value.trim().toLowerCase();
+  const shown=items.filter(x=>!q||(x.n+" "+x.c).toLowerCase().includes(q)).sort((a,b)=>b.d.localeCompare(a.d)||b.t-a.t);
+  let html="",lastD="";
+  shown.forEach(x=>{if(x.d!==lastD){lastD=x.d;const[yy,mm,dd]=x.d.split("-");html+=`<div class="day">${+dd} ${MON[+mm-1]}</div>`;}
+    html+=`<div class="it"><div>${esc(x.n||x.c)}<span>${esc(x.c)}</span></div><b>${esc(money(x.a))}</b><button class="del" data-id="${esc(x.id)}" aria-label="Hatayein">✕</button></div>`;});
+  $("list").innerHTML=html||`<p class="empty">${q?"Kuch nahin mila.":"Oopar se apna pehla kharcha likhein."}</p>`;
+}
+
+function save(){ls.set();}
+
+$("cats").innerHTML=CATS.map(c=>`<button type="button" aria-pressed="${c===cat}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+$("cats").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cat=b.dataset.c;
+  $("cats").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));});
+$("dt").value=today;
+$("form").addEventListener("submit",e=>{e.preventDefault();const a=parseFloat($("amt").value);if(!(a>0))return;
+  const d=$("dt").value||today;
+  S.items.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),a,c:cat,n:$("note").value.trim(),d,t:Date.now()});
+  const [yy,mm]=d.split("-");cur={y:+yy,m:+mm-1};
+  $("amt").value="";$("note").value="";render();save();toast(`${money(a)} shamil ho gaya`,false);$("amt").focus();});
+$("list").addEventListener("click",e=>{const b=e.target.closest(".del");if(!b)return;
+  const i=S.items.findIndex(x=>x.id===b.dataset.id);if(i<0)return;lastDel=S.items.splice(i,1)[0];render();save();toast("Kharcha hata diya",true);});
+$("undo").addEventListener("click",()=>{if(lastDel){S.items.push(lastDel);lastDel=null;render();save();}$("toast").classList.remove("on");});
+$("prev").addEventListener("click",()=>{cur.m--;if(cur.m<0){cur.m=11;cur.y--}render();});
+$("next").addEventListener("click",()=>{cur.m++;if(cur.m>11){cur.m=0;cur.y++}render();});
+$("q").addEventListener("input",render);
+let tt;function toast(t,u){$("toastT").textContent=t;$("undo").style.display=u?"":"none";$("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("on"),4000);}
+
+let dlgCb=null;
+function ask(title,lab,val,type,cb){$("dlgH").textContent=title;$("dlgLab").textContent=lab;const i=$("dlgIn");i.type=type;i.value=val;dlgCb=cb;$("dlg").classList.add("on");i.focus();}
+const closeDlg=()=>$("dlg").classList.remove("on");
+$("dlgNo").addEventListener("click",closeDlg);
+$("dlgOk").addEventListener("click",()=>{dlgCb&&dlgCb($("dlgIn").value);closeDlg();});
+$("dlgF").addEventListener("submit",e=>{e.preventDefault();$("dlgOk").click();});
+$("budBtn").addEventListener("click",()=>ask(`${MON[cur.m]} ka budget`,"Mahine ka budget (raqam)",S.budgets[ym()]||S.budgets.def||"","number",v=>{
+  const n=parseFloat(v);if(n>0){S.budgets[ym()]=n;S.budgets.def=n;}else delete S.budgets[ym()];render();save();}));
+$("setBtn").addEventListener("click",()=>ask("Currency ka nishan","Maslan Rs, PKR, ₹",S.cur,"text",v=>{v=v.trim().slice(0,5);if(v){S.cur=v;render();save();}}));
+$("copy").addEventListener("click",async()=>{const rows=S.items.filter(x=>x.d.startsWith(ym())).sort((a,b)=>a.d.localeCompare(b.d));
+  const csv=["Tareekh,Category,Note,Raqam",...rows.map(x=>[x.d,x.c,'"'+(x.n||"").replace(/"/g,'""')+'"',x.a].join(","))].join("\n");
+  if(window.Android){window.Android.share(csv);return;}
+  try{await navigator.clipboard.writeText(csv);toast("CSV copy ho gaya",false);}catch(e){toast("Copy nahin ho saka",false);}});
+
+const local=ls.get();if(local&&Array.isArray(local.items))S=Object.assign(S,local);
+render();
+$("sync").textContent="✓ Is phone mein mehfooz hai";
+const A=window.Android;
+if(A){$("remCard").hidden=false;$("copy").textContent="Share (CSV)";
+  const show=()=>{const on=A.isReminderOn();$("remBtn").setAttribute("aria-pressed",on);$("remBtn").textContent=on?"Chalu":"Band";
+    $("remTxt").textContent=on?"Chalu hai: har 6 ghante baad notification aayegi.":"Band hai. Chalu karne ke liye button dabayein.";};
+  show();window.onReminderChanged=show;
+  $("remBtn").addEventListener("click",()=>{A.setReminder(!A.isReminderOn());show();});
+  $("testBtn").addEventListener("click",()=>{A.testNotify();toast("Test notification bhej di",false);});
+}
+}
+</script>
+</body>
+</html>
